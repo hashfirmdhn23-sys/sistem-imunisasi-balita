@@ -1,0 +1,86 @@
+@baseUrl = http://localhost:3000/api
+@parentToken = TEMPEL_TOKEN_PENGGUNA_DI_SINI
+@adminToken = TEMPEL_TOKEN_ADMIN_DI_SINI
+
+### Health check
+GET {{baseUrl}}/health
+
+### Register parent
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Orang Tua Demo",
+  "wa": "081234567890",
+  "email": "ortu@example.com",
+  "password": "password123"
+}
+
+### Login parent
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "081234567890",
+  "password": "password123"
+}
+
+### Login admin (password awal dari .env)
+POST {{baseUrl}}/auth/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### Parent profile
+GET {{baseUrl}}/user/profile
+Authorization: Bearer {{parentToken}}
+
+### Get children
+GET {{baseUrl}}/user/balita
+Authorization: Bearer {{parentToken}}
+
+### Create child
+POST {{baseUrl}}/user/balita
+Authorization: Bearer {{parentToken}}
+Content-Type: application/json
+
+{
+  "nama": "Balita Demo",
+  "tanggalLahir": "2025-06-01",
+  "jenisKelamin": "Perempuan",
+  "noKia": "KIA-DEMO-001"
+}
+
+### Get vaccine master
+GET {{baseUrl}}/user/jenis-imunisasi
+Authorization: Bearer {{parentToken}}
+
+### Register for immunization
+POST {{baseUrl}}/user/pendaftaran
+Authorization: Bearer {{parentToken}}
+Content-Type: application/json
+
+{
+  "balitaId": 1,
+  "jenisId": 3,
+  "wa": "081234567890"
+}
+
+### Admin dashboard
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### Admin list registrations
+GET {{baseUrl}}/admin/pendaftaran
+Authorization: Bearer {{adminToken}}
+
+### Admin list doctors
+GET {{baseUrl}}/admin/dokter
+Authorization: Bearer {{adminToken}}
+
+### Admin list slots
+GET {{baseUrl}}/admin/slot
+Authorization: Bearer {{adminToken}}
