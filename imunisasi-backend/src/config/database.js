@@ -6,8 +6,21 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'db_imunisasi',
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
+
+  ssl: process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2' }
+    : undefined,
+
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
+
+  // Pengaturan untuk menghindari koneksi idle yang kedaluwarsa
+  maxIdle: 2,
+  idleTimeout: 240000,
+
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 0,
+
   queueLimit: 0,
   dateStrings: true,
   timezone: '+07:00',
