@@ -9,6 +9,7 @@ const userRoutes = require('./routes/user');
 const adminRoutes = require('./routes/admin');
 
 const pool = require('./config/database');
+const { generateDailyReminders } = require('./services/reminders');
 const { HttpError } = require('./utils/http');
 
 // ==========================================
@@ -122,6 +123,34 @@ app.use('/api/user', userRoutes);
 
 // API administrator.
 app.use('/api/admin', adminRoutes);
+
+// ==========================================
+// PENGINGAT IMUNISASI OTOMATIS
+// ==========================================
+
+app.get('/api/cron/reminders', async (req, res, next) => {
+  const secret = process.env.CRON_SECRET;
+
+  // Memastikan hanya Vercel Cron yang bisa menjalankan pengingat.
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({
+      success: false,
+      message: 'Tidak diizinkan.'
+    });
+  }
+
+  try {
+    const generated = await generateDailyReminders();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Pemeriksaan pengingat imunisasi berhasil.',
+      generated
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 // ==========================================
 // ENDPOINT TIDAK DITEMUKAN
