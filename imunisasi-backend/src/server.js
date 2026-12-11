@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 const app = require('./app');
 const pool = require('./config/database');
 const { seedDefaults } = require('./services/bootstrap');
@@ -11,28 +12,33 @@ async function start() {
     throw new Error('JWT_SECRET wajib diatur pada .env dan minimal 32 karakter.');
   }
 
-  // Pastikan database dapat diakses dan master awal tersedia.
   await pool.query('SELECT 1');
   await seedDefaults();
   startReminderScheduler();
 
   app.listen(port, () => {
-    console.log(`Backend Sistem Imunisasi berjalan di http://localhost:${port}`);
-    console.log('Health check: http://localhost:' + port + '/api/health');
+    console.log(`Backend Sistem Imunisasi berjalan di port ${port}`);
     console.log('Zona waktu aplikasi: Asia/Jakarta');
   });
 }
 
-start().catch((error) => {
-  console.error('Gagal menjalankan backend:', error.message);
-  process.exit(1);
-});
+// Vercel menggunakan Express sebagai serverless function.
+if (process.env.DEPLOY_TARGET === 'vercel') {
+  module.exports = app;
+} else {
+  // Jalankan server seperti biasa untuk penggunaan lokal.
+  start().catch((error) => {
+    console.error('Gagal menjalankan backend:', error.message);
+    process.exit(1);
+  });
 
-process.on('SIGINT', async () => {
-  await pool.end();
-  process.exit(0);
-});
-process.on('SIGTERM', async () => {
-  await pool.end();
-  process.exit(0);
-});
+  process.on('SIGINT', async () => {
+    await pool.end();
+    process.exit(0);
+  });
+
+  process.on('SIGTERM', async () => {
+    await pool.end();
+    process.exit(0);
+  });
+}
